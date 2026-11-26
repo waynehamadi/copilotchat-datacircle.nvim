@@ -1,0 +1,62 @@
+*copilotchat-datacircle.txt*  Datacircle functions for CopilotChat.nvim
+
+Find the best GTM APIs. We benchmark all the GTM APIs and we put the results
+on our website: https://datacircle.dev
+
+==============================================================================
+CONTENTS                                     *copilotchat-datacircle-contents*
+
+  1. Setup .............................. |copilotchat-datacircle-setup|
+  2. Functions .......................... |copilotchat-datacircle-functions|
+  3. Options ............................ |copilotchat-datacircle-options|
+
+==============================================================================
+1. Setup                                        *copilotchat-datacircle-setup*
+
+Add the functions to CopilotChat's `functions`:
+>lua
+    require("CopilotChat").setup({
+      functions = require("copilotchat-datacircle").functions(),
+    })
+<
+Write `@datacircle` in a prompt to give the model the four functions. They
+call Datacircle's open API, https://api.datacircle.dev/v1, with `curl`. They
+need no key and no account. To run them without asking you (CopilotChat's
+main branch):
+>lua
+    trusted_tools = "datacircle",
+<
+==============================================================================
+2. Functions                                *copilotchat-datacircle-functions*
+
+`datacircle_list_apis`      Every GTM API, with its slug, number of plans and
+                          providers, and best plan. `GET /apis`
+`datacircle_best_plans`     One API's plans by score out of 100, best first,
+                          each with a rank and a price per 1,000 calls.
+                          `GET /apis/{slug}/best`
+`datacircle_search_plans`   Plans by provider or plan name, on all APIs or one,
+                          sorted by score, provider or price. `GET /plans`
+`datacircle_provider`       The APIs a provider sells and its rank on each.
+                          `GET /providers/{slug}`
+
+Each function gives the model a JSON object as text. An unknown slug, or an
+argument the function doesn't take, gives `{"error": "..."}`. A failed call
+fails with curl's message.
+
+Each one works with `#` in a prompt too, its answer in the message sent:
+>markdown
+    #datacircle_best_plans:email-finder
+    #datacircle_provider:bright-data
+<
+==============================================================================
+3. Options                                    *copilotchat-datacircle-options*
+
+                                          *copilotchat-datacircle.functions()*
+functions({opts})
+    Returns the four functions, a table for CopilotChat's `functions`.
+    {opts} is optional:
+    - `base_url`  The API's address. Default: https://api.datacircle.dev/v1
+    - `timeout`   Seconds a call may take. Default: 30
+    - `group`     The functions' group. Default: "datacircle"
+
+ vim:tw=78:ts=8:ft=help:norl:
